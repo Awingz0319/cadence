@@ -10,6 +10,7 @@ import {
     generateWeeklyData,
     generateMonthlyHeatmap,
 } from "./lib/analyticsHelper";
+import { ACCENT_THEMES } from "./lib/themeHelper";
 import {
     LogOut,
     Plus,
@@ -27,8 +28,17 @@ export default function App() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedDay, setSelectedDay] = useState(null);
     const [activeTab, setActiveTab] = useState("habits");
+    const [accentKey, setAccentKey] = useState(
+        () => localStorage.getItem("habit_accent_theme") || "indigo",
+    );
 
+    const theme = ACCENT_THEMES[accentKey] || ACCENT_THEMES.indigo;
     const todayStr = new Date().toISOString().split("T")[0];
+
+    const handleSelectAccent = (key) => {
+        setAccentKey(key);
+        localStorage.setItem("habit_accent_theme", key);
+    };
 
     useEffect(() => {
         supabase.auth.getSession().then(({ data: { session } }) => {
@@ -131,6 +141,7 @@ export default function App() {
         return <Auth />;
     }
 
+    const displayUsername = session.user.user_metadata?.username;
     const weeklyData = generateWeeklyData(habits);
     const heatmapData = generateMonthlyHeatmap(habits);
 
@@ -143,20 +154,34 @@ export default function App() {
     return (
         <div className="min-h-screen bg-slate-950 text-slate-100 p-4 sm:p-6 md:p-10">
             <div className="max-w-xl mx-auto space-y-5">
-                {/* Top Header */}
+                {/* Top Header: Username covers email by default; reveals email smoothly on hover */}
                 <header className="flex items-center justify-between">
-                    <div>
+                    <div className="group cursor-default">
                         <h1 className="text-2xl font-bold tracking-tight">
                             Daily Habits
                         </h1>
-                        <p className="text-xs text-slate-400">
-                            {session.user.email}
-                        </p>
+                        {displayUsername ? (
+                            <div className="mt-0.5">
+                                <p
+                                    className={`text-sm font-semibold transition-colors ${theme.text}`}
+                                >
+                                    {displayUsername}
+                                </p>
+                                <p className="text-xs text-slate-400 max-h-0 opacity-0 overflow-hidden transition-all duration-200 ease-out group-hover:max-h-5 group-hover:opacity-100">
+                                    {session.user.email}
+                                </p>
+                            </div>
+                        ) : (
+                            <p className="text-xs text-slate-400">
+                                {session.user.email}
+                            </p>
+                        )}
                     </div>
+
                     <div className="flex items-center gap-2">
                         <button
                             onClick={() => setIsModalOpen(true)}
-                            className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition cursor-pointer"
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition cursor-pointer ${theme.btn}`}
                         >
                             <Plus size={16} /> New Habit
                         </button>
@@ -170,7 +195,7 @@ export default function App() {
                     </div>
                 </header>
 
-                {/* Sleek Segmented Tab Bar */}
+                {/* Segmented Tab Bar */}
                 <nav className="grid grid-cols-3 gap-1 p-1 bg-slate-900 border border-slate-800 rounded-xl">
                     {tabs.map((tab) => {
                         const Icon = tab.icon;
@@ -181,7 +206,7 @@ export default function App() {
                                 onClick={() => setActiveTab(tab.id)}
                                 className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-medium transition cursor-pointer ${
                                     isActive
-                                        ? "bg-indigo-600 text-white shadow-xs"
+                                        ? theme.tabActive
                                         : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
                                 }`}
                             >
@@ -217,18 +242,26 @@ export default function App() {
                 {/* TAB 2: ANALYTICS & VISUALIZATIONS */}
                 {activeTab === "analytics" && (
                     <div className="space-y-4">
-                        <ActivityHeatmap data={heatmapData} />
+                        <ActivityHeatmap
+                            data={heatmapData}
+                            accentKey={accentKey}
+                        />
 
                         <WeeklyChart
                             data={weeklyData}
                             selectedDay={selectedDay}
                             onSelectDay={(entry) => setSelectedDay(entry)}
+                            accentKey={accentKey}
                         />
 
                         {selectedDay && (
-                            <div className="p-4 bg-slate-900 border border-indigo-500/30 rounded-xl space-y-2">
+                            <div
+                                className={`p-4 bg-slate-900 border ${theme.border} rounded-xl space-y-2`}
+                            >
                                 <div className="flex items-center justify-between">
-                                    <h3 className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
+                                    <h3
+                                        className={`text-xs font-semibold uppercase tracking-wider ${theme.text}`}
+                                    >
                                         Completed on{" "}
                                         {selectedDay.fullDate ||
                                             selectedDay.day}
@@ -264,7 +297,13 @@ export default function App() {
                 )}
 
                 {/* TAB 3: SETTINGS */}
-                {activeTab === "settings" && <Settings session={session} />}
+                {activeTab === "settings" && (
+                    <Settings
+                        session={session}
+                        accentKey={accentKey}
+                        onSelectAccent={handleSelectAccent}
+                    />
+                )}
             </div>
 
             <HabitModal

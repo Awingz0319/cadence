@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabaseClient";
-import { Lock, Mail, Loader2 } from "lucide-react";
+import { Lock, Mail, User, Loader2 } from "lucide-react";
 
 export default function Auth() {
     const [isSignUp, setIsSignUp] = useState(false);
+    const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
@@ -18,12 +19,22 @@ export default function Auth() {
 
         try {
             if (isSignUp) {
+                const cleanUsername = username.trim();
+                if (!cleanUsername) throw new Error("Please enter a username.");
+
                 const { error } = await supabase.auth.signUp({
                     email,
                     password,
+                    options: {
+                        data: {
+                            username: cleanUsername,
+                        },
+                    },
                 });
                 if (error) throw error;
-                setMessage("Check your email for the confirmation link!");
+                setMessage(
+                    "Account created! Check your email if confirmation is enabled, or log in.",
+                );
             } else {
                 const { error } = await supabase.auth.signInWithPassword({
                     email,
@@ -47,7 +58,7 @@ export default function Auth() {
                     </h1>
                     <p className="text-sm text-slate-400 mt-1">
                         {isSignUp
-                            ? "Start tracking your daily goals"
+                            ? "Personalize your daily habit dashboard"
                             : "Sign in to access your dashboard"}
                     </p>
                 </div>
@@ -65,6 +76,30 @@ export default function Auth() {
                 )}
 
                 <form onSubmit={handleAuth} className="space-y-4">
+                    {isSignUp && (
+                        <div>
+                            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                                Username
+                            </label>
+                            <div className="relative">
+                                <User
+                                    className="absolute left-3 top-2.5 text-slate-500"
+                                    size={18}
+                                />
+                                <input
+                                    type="text"
+                                    required
+                                    value={username}
+                                    onChange={(e) =>
+                                        setUsername(e.target.value)
+                                    }
+                                    placeholder="e.g., Alex"
+                                    className="w-full bg-slate-950 border border-slate-800 rounded-lg py-2 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                                />
+                            </div>
+                        </div>
+                    )}
+
                     <div>
                         <label className="block text-xs font-medium text-slate-300 mb-1.5">
                             Email

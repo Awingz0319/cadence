@@ -1,12 +1,14 @@
 import { Flame } from "lucide-react";
+import { ACCENT_THEMES } from "../lib/themeHelper";
 
-export default function ActivityHeatmap({ data }) {
+export default function ActivityHeatmap({ data, accentKey = "indigo" }) {
+    const theme = ACCENT_THEMES[accentKey] || ACCENT_THEMES.indigo;
+
     const getColorClass = (count) => {
         if (count === 0) return "bg-slate-800/60 border-slate-800";
-        if (count === 1)
-            return "bg-indigo-950 border-indigo-800 text-indigo-300";
-        if (count === 2) return "bg-indigo-700 border-indigo-600 text-white";
-        return "bg-indigo-500 border-indigo-400 text-white";
+        if (count === 1) return theme.heat1;
+        if (count === 2) return theme.heat2;
+        return theme.heat3;
     };
 
     const totalCompletions = data.reduce((acc, curr) => acc + curr.count, 0);
@@ -44,9 +46,15 @@ export default function ActivityHeatmap({ data }) {
                 <div className="flex items-center gap-1">
                     <span>Less</span>
                     <span className="w-2.5 h-2.5 rounded bg-slate-800 border border-slate-700" />
-                    <span className="w-2.5 h-2.5 rounded bg-indigo-950 border border-indigo-800" />
-                    <span className="w-2.5 h-2.5 rounded bg-indigo-700 border border-indigo-600" />
-                    <span className="w-2.5 h-2.5 rounded bg-indigo-500 border border-indigo-400" />
+                    <span
+                        className={`w-2.5 h-2.5 rounded border ${theme.heat1}`}
+                    />
+                    <span
+                        className={`w-2.5 h-2.5 rounded border ${theme.heat2}`}
+                    />
+                    <span
+                        className={`w-2.5 h-2.5 rounded border ${theme.heat3}`}
+                    />
                     <span>More</span>
                 </div>
                 <span>Today</span>

@@ -6,13 +6,20 @@ import {
     YAxis,
     Tooltip,
 } from "recharts";
+import { ACCENT_THEMES } from "../lib/themeHelper";
 
-export default function WeeklyChart({ data, selectedDay, onSelectDay }) {
-    // Custom bar shape replaces <Cell> to dynamically handle highlighting
+export default function WeeklyChart({
+    data,
+    selectedDay,
+    onSelectDay,
+    accentKey = "indigo",
+}) {
+    const theme = ACCENT_THEMES[accentKey] || ACCENT_THEMES.indigo;
+
     const renderCustomBar = (props) => {
         const { x, y, width, height, payload } = props;
         const isSelected = selectedDay?.day === payload.day;
-        const fillColor = isSelected ? "#818cf8" : "#6366f1";
+        const fillColor = isSelected ? theme.hexLight : theme.hex;
         const radius = 4;
 
         if (height <= 0) return null;
@@ -75,7 +82,7 @@ export default function WeeklyChart({ data, selectedDay, onSelectDay }) {
                                 borderRadius: "8px",
                                 fontSize: "12px",
                             }}
-                            itemStyle={{ color: "#818cf8" }}
+                            itemStyle={{ color: theme.hexLight }}
                         />
                         <Bar
                             dataKey="completed"
