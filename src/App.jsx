@@ -40,6 +40,47 @@ export default function App() {
         localStorage.setItem("habit_accent_theme", key);
     };
 
+    const [selectedCategory, setSelectedCategory] = useState("All");
+    const [seedingStarter, setSeedingStarter] = useState(false);
+
+    const handleAddStarterPack = async () => {
+        if (!session?.user?.id) return;
+        setSeedingStarter(true);
+        try {
+            const starterHabits = [
+                {
+                    user_id: session.user.id,
+                    title: "Walk 8,000 steps",
+                    category: "Health & Fitness",
+                },
+                {
+                    user_id: session.user.id,
+                    title: "Read 20 pages of a book",
+                    category: "Reading & Learning",
+                },
+                {
+                    user_id: session.user.id,
+                    title: "Practice an instrument or hobby (20 mins)",
+                    category: "Creative & Hobbies",
+                },
+                {
+                    user_id: session.user.id,
+                    title: "15-min tidy & reset space",
+                    category: "Home & Routine",
+                },
+            ];
+            const { error } = await supabase
+                .from("habits")
+                .insert(starterHabits);
+            if (error) throw error;
+            await fetchHabitsData();
+        } catch (err) {
+            console.error("Error loading starter pack:", err.message);
+        } finally {
+            setSeedingStarter(false);
+        }
+    };
+
     useEffect(() => {
         supabase.auth.getSession().then(({ data: { session } }) => {
             setSession(session);
@@ -151,6 +192,15 @@ export default function App() {
         { id: "settings", label: "Settings", icon: SettingsIcon },
     ];
 
+    const activeCategories = [
+        "All",
+        ...new Set(habits.map((h) => h.category).filter(Boolean)),
+    ];
+    const filteredHabits =
+        selectedCategory === "All"
+            ? habits
+            : habits.filter((h) => h.category === selectedCategory);
+
     return (
         <div className="min-h-screen bg-slate-950 text-slate-100 p-4 sm:p-6 md:p-10">
             <div className="max-w-xl mx-auto space-y-5">
@@ -218,15 +268,59 @@ export default function App() {
                 </nav>
 
                 {/* TAB 1: DAILY HABITS */}
+                {/* TAB 1: DAILY HABITS */}
                 {activeTab === "habits" && (
                     <div className="space-y-3">
+                        {/* Compact Category Filter Pills */}
+                        {habits.length > 0 && activeCategories.length > 2 && (
+                            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                                {activeCategories.map((cat) => {
+                                    const isSelected = selectedCategory === cat;
+                                    return (
+                                        <button
+                                            key={cat}
+                                            onClick={() =>
+                                                setSelectedCategory(cat)
+                                            }
+                                            className={`px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap transition cursor-pointer ${
+                                                isSelected
+                                                    ? theme.tabActive
+                                                    : "bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200"
+                                            }`}
+                                        >
+                                            {cat}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
+
                         {habits.length === 0 ? (
-                            <div className="text-center py-12 border border-dashed border-slate-800 rounded-xl text-slate-500 text-sm">
-                                No habits created yet. Click "New Habit" to get
-                                started!
+                            <div className="text-center py-10 px-4 border border-dashed border-slate-800 rounded-xl space-y-3">
+                                <p className="text-slate-400 text-sm">
+                                    No habits created yet. Add your own or start
+                                    with an everyday routine!
+                                </p>
+                                <div className="flex items-center justify-center gap-2">
+                                    <button
+                                        onClick={() => setIsModalOpen(true)}
+                                        className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${theme.btn}`}
+                                    >
+                                        + Create Custom Habit
+                                    </button>
+                                    <button
+                                        onClick={handleAddStarterPack}
+                                        disabled={seedingStarter}
+                                        className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition cursor-pointer disabled:opacity-50"
+                                    >
+                                        {seedingStarter
+                                            ? "Loading..."
+                                            : "Load Everyday Starter Pack"}
+                                    </button>
+                                </div>
                             </div>
                         ) : (
-                            habits.map((habit) => (
+                            filteredHabits.map((habit) => (
                                 <HabitItem
                                     key={habit.id}
                                     habit={habit}
@@ -314,6 +408,7 @@ export default function App() {
                     setActiveTab("habits");
                 }}
                 userId={session.user.id}
+                accentKey={accentKey}
             />
         </div>
     );
