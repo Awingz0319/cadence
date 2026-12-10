@@ -32,6 +32,8 @@ export default function App() {
         () => localStorage.getItem("habit_accent_theme") || "indigo",
     );
 
+    const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
+
     const theme = ACCENT_THEMES[accentKey] || ACCENT_THEMES.indigo;
     const todayStr = new Date().toISOString().split("T")[0];
 
@@ -89,7 +91,10 @@ export default function App() {
 
         const {
             data: { subscription },
-        } = supabase.auth.onAuthStateChange((_event, session) => {
+        } = supabase.auth.onAuthStateChange((event, session) => {
+            if (event === "PASSWORD_RECOVERY") {
+                setIsPasswordRecovery(true);
+            }
             setSession(session);
             setLoading(false);
         });
@@ -200,6 +205,15 @@ export default function App() {
         selectedCategory === "All"
             ? habits
             : habits.filter((h) => h.category === selectedCategory);
+
+    if (!session || isPasswordRecovery) {
+        return (
+            <Auth
+                initialMode={isPasswordRecovery ? "recovery" : "login"}
+                onRecoveryComplete={() => setIsPasswordRecovery(false)}
+            />
+        );
+    }
 
     return (
         <div className="min-h-screen bg-slate-950 text-slate-100 p-4 sm:p-6 md:p-10">
