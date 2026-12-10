@@ -1,4 +1,9 @@
-import { parseISO, differenceInCalendarDays, subDays } from "date-fns";
+import {
+    parseISO,
+    differenceInCalendarDays,
+    subDays,
+    startOfDay,
+} from "date-fns";
 
 /**
  * Calculates current streak and longest streak from an array of completion dates (YYYY-MM-DD strings).
@@ -8,19 +13,22 @@ export function calculateStreaks(dateStrings = []) {
         return { currentStreak: 0, longestStreak: 0 };
     }
 
-    // 1. Sort unique dates descending (newest first)
+    const today = startOfDay(new Date());
+
+    // 1. Deduplicate, parse as local calendar dates, filter out future dates, and sort newest-first
     const sortedDates = Array.from(new Set(dateStrings))
-        .map((d) => parseISO(d))
+        .map((d) => startOfDay(parseISO(d)))
+        .filter((d) => differenceInCalendarDays(today, d) >= 0)
         .sort((a, b) => b - a);
 
-    const today = new Date();
-    const yesterday = subDays(today, 1);
+    if (sortedDates.length === 0) {
+        return { currentStreak: 0, longestStreak: 0 };
+    }
 
     let currentStreak = 0;
     let longestStreak = 0;
-    let tempStreak = 0;
 
-    // 2. Check if the streak is active (completed today or yesterday)
+    // 2. Streak stays alive if completed today (0) or yesterday (1); resets to 0 if >= 2 days ago
     const daysSinceLatest = differenceInCalendarDays(today, sortedDates[0]);
     const isStreakActive = daysSinceLatest === 0 || daysSinceLatest === 1;
 
@@ -39,7 +47,7 @@ export function calculateStreaks(dateStrings = []) {
 
     // 4. Calculate all-time longest streak
     for (let i = 0; i < sortedDates.length; i++) {
-        tempStreak = 1;
+        let tempStreak = 1;
         for (let j = i; j < sortedDates.length - 1; j++) {
             if (
                 differenceInCalendarDays(sortedDates[j], sortedDates[j + 1]) ===

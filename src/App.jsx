@@ -19,6 +19,7 @@ import {
     BarChart3,
     Settings as SettingsIcon,
 } from "lucide-react";
+import { format } from "date-fns";
 
 export default function App() {
     const [session, setSession] = useState(null);
@@ -35,7 +36,7 @@ export default function App() {
     const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 
     const theme = ACCENT_THEMES[accentKey] || ACCENT_THEMES.indigo;
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = format(new Date(), "yyyy-MM-dd");
 
     const handleSelectAccent = (key) => {
         setAccentKey(key);
