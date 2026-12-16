@@ -1,16 +1,45 @@
-# React + Vite
+# Cadence — Full-Stack Habit Tracker
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A responsive habit-tracking web application built with React, Vite, Tailwind CSS, and Supabase. Designed to help users build daily routines with timezone-aware streak tracking, preset habit templates, customizable accent themes, and visual progress analytics.
 
-Currently, two official plugins are available:
+## Screenshots
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+|         Dashboard & Weekly Progress          |     Activity Heatmap & Habit Management      |
+| :------------------------------------------: | :------------------------------------------: |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Analytics](docs/screenshots/analytics.png) |
 
-## React Compiler
+## Key Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Authentication & Security:** Email/password sign-up and login powered by Supabase Auth, paired with a real-time password strength checklist (`PasswordChecklist`).
+- **Habit Management & Presets:** Create, edit, and organize daily habits from scratch or via built-in habit presets (`habitPresets`).
+- **Timezone-Aware Streak Engine:** Custom streak calculation logic (`streakCalculator`) that accurately tracks current and longest streaks across local timezones.
+- **Data Visualizations:** Interactive weekly completion bar charts (`WeeklyChart`) and a GitHub-style consistency grid (`ActivityHeatmap`) built with Recharts.
+- **Custom Themes & Settings:** Dynamic accent color customization (`themeHelper`) and user preferences persisted in Supabase.
 
-## Expanding the ESLint configuration
+## Tech Stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- **Frontend:** React, Vite, Tailwind CSS, Recharts
+- **Backend & Database:** Supabase (PostgreSQL, Authentication, Row-Level Security)
+- **Tooling:** Git (feature-branch workflow), ESLint
+
+## Local Setup
+
+1. **Clone the repository:**
+    ```bash
+    git clone [https://github.com/Awingz0319/YOUR-NEW-REPO-NAME.git](https://github.com/Awingz0319/YOUR-NEW-REPO-NAME.git)
+    cd YOUR-NEW-REPO-NAME
+    ```
+2. **Install dependencies:**
+    ```bash
+    npm install
+    ```
+3. **Configure environment variables:**
+   Create a .env file in the root directory and add your Supabase credentials:
+    ```code snippet
+    VITE_SUPABASE_URL=your_supabase_project_url
+    VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+    ```
+4. **Run the development server:**
+    ```bash
+    npm run dev
+    ```
